@@ -191,12 +191,19 @@ function OpenFileInMetaEditor(uri) {
 
     const Nm = pathModule.basename(MetaDir), Pm = pathModule.dirname(MetaDir);
 
-    if (!(fs.existsSync(Pm) && (Nm === 'metaeditor.exe' || Nm === 'metaeditor64.exe'))) {
+    if (!(fs.existsSync(Pm) && ['metaeditor.exe', 'metaeditor64.exe'].includes(Nm.toLowerCase()))) {
         return vscode.window.showErrorMessage(`${CommM} [${MetaDir}]`);
     }
 
     try {
-        childProcess.exec(`"${MetaDir}" "${uri.fsPath}"`);
+        const env = ext.MT5_PREFIX_DIR && MetaDir.startsWith(ext.MT5_PREFIX_DIR + pathModule.sep) && ext.resolveMt5Env ? ext.resolveMt5Env() : null;
+        if (env) {
+            const shortRoot = ext.ensureNoSpaceLink(pathModule.dirname(MetaDir));
+            childProcess.execFile(env.wine, [`${shortRoot}\\${Nm}`, ext.toWindowsPath(uri.fsPath)],
+                { env: Object.assign({}, process.env, { WINEPREFIX: env.prefix, WINEDEBUG: '-all', WINEDLLOVERRIDES: 'mscoree=d;mshtml=d' }) });
+        } else {
+            childProcess.exec(`"${MetaDir}" "${uri.fsPath}"`);
+        }
     }
     catch (e) {
         return vscode.window.showErrorMessage(`${ext.lg['err_open_in_me']} - ${fileName}`);

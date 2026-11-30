@@ -13,7 +13,135 @@ const { Hover_log, DefinitionProvider, Hover_MQL, ItemProvider, HelpProvider, Co
 const { Cpp_prop, CreateProperties } = require("./createProperties");
 const outputChannel = vscode.window.createOutputChannel('MQL', 'mql-output');
 const os = process.platform;
+const homeDir = require('os').homedir();
 const EXPERTS_COPY_DIR = '/Users/mac/Library/Application Support/CrossOver/Bottles/win10_64/drive_c/users/crossover/AppData/Roaming/MetaQuotes/Terminal/2191F4A3D14D7B4B1EBB84F924777883/MQL4/Experts';
+const MT5_PREFIX_DIR = pathModule.join(homeDir, 'Library', 'Application Support', 'net.metaquotes.wine.metatrader5');
+
+const MT5_WINE_CACHE = pathModule.join(MT5_PREFIX_DIR, '.mql-tools-wine');
+
+let _psCache = { at: 0, val: null };
+
+function runningMt5Wine() {
+    if (os !== 'darwin') return null;
+    if (Date.now() - _psCache.at < 60000) return _psCache.val;
+    try {
+        const ps = childProcess.execSync('ps -ww -o command= -ax', { encoding: 'utf8' });
+        const reg = /(\/Applications\/.+?\.app)\/Contents\/(?:SharedSupport\/wine|MacOS)/;
+        const score = {};
+        for (const line of ps.split('\n')) {
+            if (!line.includes('wine64-preloader') && !line.includes('.app/Contents/MacOS')) continue;
+            const m = line.match(reg);
+            if (!m) continue;
+            const app = m[1];
+            if (!fs.existsSync(pathModule.join(app, 'Contents', 'SharedSupport', 'wine', 'bin', 'wine64'))) continue;
+            score[app] = (score[app] || 0) + (line.includes('explorer.exe') ? 10 : 1);
+        }
+        const best = Object.keys(score).sort((a, b) => score[b] - score[a])[0];
+        const val = best ? pathModule.join(best, 'Contents', 'SharedSupport', 'wine', 'bin', 'wine64') : null;
+        _psCache = { at: Date.now(), val: val };
+        return val;
+    } catch (e) { return null; }
+}
+
+function ensureWineServer(wine, prefix) {
+    try {
+        const ws = pathModule.join(pathModule.dirname(wine), 'wineserver');
+        if (!fs.existsSync(ws)) return;
+        childProcess.spawnSync(ws, ['-p'], {
+            env: Object.assign({}, process.env, { WINEPREFIX: prefix, WINEDEBUG: '-all' }),
+            timeout: 5000,
+            stdio: 'ignore'
+        });
+    } catch (e) { }
+}
+
+function findMt5Wine() {
+    if (os !== 'darwin') return null;
+    if (process.env.MQL_TOOLS_WINE && fs.existsSync(process.env.MQL_TOOLS_WINE)) return process.env.MQL_TOOLS_WINE;
+    const running = runningMt5Wine();
+    if (running) {
+        try { fs.writeFileSync(MT5_WINE_CACHE, running); } catch (e) { }
+        return running;
+    }
+    try {
+        const cached = fs.readFileSync(MT5_WINE_CACHE, 'utf8').trim();
+        if (cached && fs.existsSync(cached)) return cached;
+    } catch (e) { }
+    let apps = [];
+    try {
+        apps = fs.readdirSync('/Applications').filter(n => n.startsWith('MetaTrader 5') && n.endsWith('.app'));
+    } catch (e) { apps = []; }
+    apps.sort((a, b) => a.length - b.length || a.localeCompare(b));
+    for (const app of apps) {
+        const wine = pathModule.join('/Applications', app, 'Contents', 'SharedSupport', 'wine', 'bin', 'wine64');
+        if (fs.existsSync(wine)) return wine;
+    }
+    return null;
+}
+
+function resolveMt5Env() {
+    if (os !== 'darwin') return null;
+    if (!fs.existsSync(MT5_PREFIX_DIR)) return null;
+    const wine = findMt5Wine();
+    return wine ? { wine: wine, prefix: MT5_PREFIX_DIR } : null;
+}
+
+function toWindowsPath(p) {
+    const posix = p.replace(/\\/g, '/');
+    const i = posix.indexOf('/drive_c/');
+    if (i >= 0) return 'C:\\' + posix.slice(i + '/drive_c/'.length).replace(/\//g, '\\');
+    return 'Z:' + posix.replace(/\//g, '\\');
+}
+
+function ensureNoSpaceLink(installDir) {
+    const driveC = pathModule.join(MT5_PREFIX_DIR, 'drive_c');
+    let real = installDir;
+    try { real = fs.realpathSync(installDir); } catch (e) { }
+    for (const name of ['mt5', 'mt5-alt', 'mt5-alt2']) {
+        const link = pathModule.join(driveC, name);
+        if (!fs.existsSync(link)) {
+            try { fs.symlinkSync(installDir, link, 'dir'); return 'C:\\' + name; } catch (e) { return toWindowsPath(installDir); }
+        }
+        try { if (fs.realpathSync(link) === real) return 'C:\\' + name; } catch (e) { }
+    }
+    return toWindowsPath(installDir);
+}
+
+function bsdFlags(p) {
+    try { return parseInt(childProcess.execSync(`stat -f %f "${p}"`, { encoding: 'utf8' }).trim(), 16); }
+    catch (e) { return 0; }
+}
+
+function liveUpdateDirs() {
+    const dirs = [], users = pathModule.join(MT5_PREFIX_DIR, 'drive_c', 'users');
+    try {
+        fs.readdirSync(users).forEach(u => {
+            const term = pathModule.join(users, u, 'AppData', 'Roaming', 'MetaQuotes', 'Terminal');
+            try {
+                fs.readdirSync(term).forEach(id => {
+                    const lu = pathModule.join(term, id, 'liveupdate');
+                    if (fs.existsSync(lu)) dirs.push(lu);
+                });
+            } catch (e) { }
+        });
+    } catch (e) { }
+    return dirs;
+}
+
+function checkUpdateFrozen() {
+    const targets = liveUpdateDirs();
+    if (!targets.length) return null;
+    return targets.every(d => (bsdFlags(d) & 0x2) !== 0);
+}
+
+function resolveDistDir(srcPath) {
+    const parts = srcPath.split(pathModule.sep), idx = parts.lastIndexOf('MQL5');
+    if (idx >= 0) {
+        const root = pathModule.join(pathModule.dirname(vscode.workspace.getConfiguration('mql_tools').Metaeditor.Metaeditor5Dir), 'MQL5');
+        if (fs.existsSync(root)) return pathModule.join(root, parts.slice(idx + 1, -1).join(pathModule.sep));
+    }
+    return pathModule.join(EXPERTS_COPY_DIR, pathModule.basename(pathModule.dirname(srcPath)));
+}
 
 try {
     var lg = require(`../landes.${language}.json`);
@@ -37,7 +165,7 @@ function Compile(rt) {
         wn = vscode.workspace.name.includes('MQL4'), startT = new Date(),
         time = `${tf(startT, 'h')}:${tf(startT, 'm')}:${tf(startT, 's')}`;
 
-    let logFile, command, MetaDir, incDir, CommM, CommI, teq, includefile, log;
+    let logFile, command, MetaDir, incDir, CommM, CommI, teq, includefile, log, darwinEnv = null, mt5Args = null;
 
     if (extension === '.mq4' || extension === '.mqh' && wn && rt === 0) {
         MetaDir = config.Metaeditor.Metaeditor4Dir;
@@ -79,7 +207,9 @@ function Compile(rt) {
 
                 const Nm = pathModule.basename(MetaDir), Pm = pathModule.dirname(MetaDir);
 
-                if (!(fs.existsSync(Pm) && (Nm === 'metaeditor.exe' || Nm === 'metaeditor64.exe'))) {
+                const NmLow = Nm.toLowerCase();
+
+                if (!(fs.existsSync(Pm) && (NmLow === 'metaeditor.exe' || NmLow === 'metaeditor64.exe'))) {
                     return resolve(), outputChannel.appendLine(`[Error]  '${CommM}' [ ${MetaDir} ]`);
                 }
 
@@ -118,28 +248,56 @@ function Compile(rt) {
                         fs.mkdirSync(logDir, { recursive: true });
                     }
                     if (os === 'darwin') {
-                        // 对于macOS，使用CrossOver的wine命令
                         // 确保日志文件目录存在
-                        const logDir = pathModule.dirname(logFile);
-                        console.log('logDir:', logDir);
-                        if (!fs.existsSync(logDir)) { 
-                            fs.mkdirSync(logDir, { recursive: true });
-                        } 
-                        
-                        // 将macOS路径转换为Windows格式
-                        let winMetaDir = MetaDir.replace('/Users/mac/Library/Application Support/CrossOver/Bottles/win10_64/drive_c/', 'C:\\');
-                        winMetaDir = winMetaDir.replace(/\//g, '\\');
-                        
-                        let winPath = path.replace('/Users/mac/Library/Application Support/CrossOver/Bottles/win10_64/drive_c/', 'C:\\');
-                        winPath = winPath.replace(/\//g, '\\');
-                        
-                        let winLogFile = logFile.replace('/Users/mac/Library/Application Support/CrossOver/Bottles/win10_64/drive_c/', 'C:\\');
-                        winLogFile = winLogFile.replace(/\//g, '\\');
-                        
-                        // 使用Windows格式的路径
-                        command = `/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine --bottle win10_64 --cx-app "${winMetaDir}" /compile:"${winPath}"${includefile}${rt === 1 || (rt === 2 && cme) ? '' : ' /s'} /log:"${winLogFile}"`;
+                        const logDirMac = pathModule.dirname(logFile);
+                        if (!fs.existsSync(logDirMac)) {
+                            fs.mkdirSync(logDirMac, { recursive: true });
+                        }
 
-                    
+                        darwinEnv = MetaDir.startsWith(MT5_PREFIX_DIR + pathModule.sep) ? resolveMt5Env() : null;
+
+                        if (darwinEnv) {
+                            // MT5 官方 macOS 版（内置 Wine）
+                            const installDir = pathModule.dirname(MetaDir),
+                                shortRoot = ensureNoSpaceLink(installDir),
+                                incMac = incDir.length ? incDir : pathModule.join(installDir, 'MQL5'),
+                                incWin = incDir.length ? toWindowsPath(incDir) : shortRoot + '\\MQL5';
+
+                            if (!incDir.length && fs.existsSync(incMac)) Cpp_prop(incMac);
+
+                            command = `"${darwinEnv.wine}" "${shortRoot}\\${Nm}" /compile:"${toWindowsPath(path)}" /include:"${incWin}"${rt === 1 || (rt === 2 && cme) ? '' : ' /s'} /log:"${toWindowsPath(logFile)}"`;
+
+                            mt5Args = [
+                                `${shortRoot}\\${Nm}`,
+                                `/compile:${toWindowsPath(path)}`,
+                                `/include:${incWin}`,
+                                `/log:${toWindowsPath(logFile)}`
+                            ];
+                            if (!(rt === 1 || (rt === 2 && cme))) mt5Args.push('/s');
+
+                            outputChannel.appendLine(`[Info] MT5 wine: ${darwinEnv.wine}`);
+                            outputChannel.appendLine(`[Info] MT5 install: ${shortRoot} -> ${installDir}`);
+
+                            const frozen = checkUpdateFrozen();
+                            if (frozen === false) {
+                                outputChannel.appendLine(`[Warning] MT5 LiveUpdate 未冻结，自动更新到新版可能触发 "A debugger has been found running in your system" 弹窗，建议执行 chflags uchg 冻结`);
+                            }
+                        } else {
+                            // 对于macOS，使用CrossOver的wine命令
+                            // 将macOS路径转换为Windows格式
+                            let winMetaDir = MetaDir.replace('/Users/mac/Library/Application Support/CrossOver/Bottles/win10_64/drive_c/', 'C:\\');
+                            winMetaDir = winMetaDir.replace(/\//g, '\\');
+
+                            let winPath = path.replace('/Users/mac/Library/Application Support/CrossOver/Bottles/win10_64/drive_c/', 'C:\\');
+                            winPath = winPath.replace(/\//g, '\\');
+
+                            let winLogFile = logFile.replace('/Users/mac/Library/Application Support/CrossOver/Bottles/win10_64/drive_c/', 'C:\\');
+                            winLogFile = winLogFile.replace(/\//g, '\\');
+
+                            // 使用Windows格式的路径
+                            command = `/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin/wine --bottle win10_64 --cx-app "${winMetaDir}" /compile:"${winPath}"${includefile}${rt === 1 || (rt === 2 && cme) ? '' : ' /s'} /log:"${winLogFile}"`;
+                        }
+
                     } else {
                         // 对于Linux，使用普通wine命令
                         command = `cd "${DirAbsPath}" && wine "${CompRelPath}" /compile:"${FileRelPath}" /include:"${IncRelPath}"${rt === 1 || (rt === 2 && cme) ? "" : " /s"} /log:"${LogRelPath}"`;
@@ -147,7 +305,17 @@ function Compile(rt) {
 
                 } else {command = `"${MetaDir}" /compile:"${path}"${includefile}${rt === 1 || (rt === 2 && cme) ? '' : ' /s'} /log:"${logFile}"`;}
  
-                childProcess.exec(command, (err, stdout, stderror) => {
+                try { fs.existsSync(logFile) && fs.unlinkSync(logFile); } catch (e) { }
+
+                const execOpts = darwinEnv ? { env: Object.assign({}, process.env, { WINEPREFIX: darwinEnv.prefix, WINEDEBUG: '-all', WINEDLLOVERRIDES: 'mscoree=d;mshtml=d' }), timeout: 120000, maxBuffer: 20 * 1024 * 1024 } : {};
+
+                let finished = false, pollTimer = null;
+
+                const onDone = (err, stdout, stderror) => {
+
+                    if (finished) return;
+                    finished = true;
+                    pollTimer && clearInterval(pollTimer);
 
                     if (stderror && os !== 'linux' && os !== 'darwin') {
                         return resolve(), outputChannel.appendLine(`[Error]  ${lg['editor64']} ${CommM} [${MetaDir}] \n[Warning] ${lg['editor64to']} [${Pm}\\${(Nm === 'metaeditor.exe' ? 'metaeditor64.exe' : 'metaeditor.exe')}]`);
@@ -174,7 +342,7 @@ function Compile(rt) {
                         const outExt = extension === '.mq5' ? '.ex5' : '.ex4',
                             outName = pathModule.basename(path, extension) + outExt,
                             outFile = pathModule.join(pathModule.dirname(path), outName),
-                            subDir = pathModule.join(EXPERTS_COPY_DIR, pathModule.basename(pathModule.dirname(path)));
+                            subDir = resolveDistDir(path);
                         try {
                             fs.existsSync(subDir) || fs.mkdirSync(subDir, { recursive: true });
                             if (fs.existsSync(outFile)) {
@@ -205,8 +373,21 @@ function Compile(rt) {
                         outputChannel.appendLine(log.text);
                         resolve();
                     }
-                });
-                sleep(30000).then(() => { resolve(); });
+                };
+
+                if (mt5Args) {
+                    ensureWineServer(darwinEnv.wine, darwinEnv.prefix);
+                    childProcess.execFile(darwinEnv.wine, mt5Args, execOpts, onDone);
+                } else {
+                    childProcess.exec(command, execOpts, onDone);
+                }
+
+                pollTimer = setInterval(() => {
+                    if (finished) return clearInterval(pollTimer);
+                    try {
+                        if (fs.existsSync(logFile) && /Result:/i.test(fs.readFileSync(logFile, 'ucs-2'))) onDone(null, '', '');
+                    } catch (e) { }
+                }, 100);
             });
         }
     );
@@ -217,13 +398,13 @@ function replaceLog(str, f) {
     str.replace(/\u{FEFF}/gu, '').split('\n').forEach(item => {
         if (item.includes(f ? ': information: compiling' : ': information: checking')) {
             let regEx = new RegExp(`(?<=${f ? 'compiling' : 'checking'}.).+'`, 'gi'),
-                name = String(item.match(regEx)),
+                name = String(item.match(regEx)).replace(/[\r\n]+/g, '').replace(/^'+|'+$/g, ''),
                 link = url.pathToFileURL(String(item.match(/[a-z]:\\.+(?= :)/gi))).href;
             Object.assign(obj_hover, { [name]: { ['link']: link } });
             text += name + '\n';
         }
         else if (item.includes(': information: including')) {
-            let name_icl = String(item.match(/(?<=information: including ).+'/gi)),
+            let name_icl = String(item.match(/(?<=information: including ).+/gi)).replace(/[\r\n]+/g, '').trim(),
                 link_icl = url.pathToFileURL(String(item.match(/[a-z]:\\.+(?= :)/gi))).href;
             Object.assign(obj_hover, { [name_icl]: { ['link']: link_icl } });
             text += name_icl + '\n';
@@ -379,15 +560,29 @@ function activate(context) {
     context.subscriptions.push(vscode.languages.registerCompletionItemProvider({ pattern: '**/*.{mq4,mq5,mqh}' }, ItemProvider()));
     sleep(1000).then(() => { context.subscriptions.push(vscode.languages.registerSignatureHelpProvider({ pattern: '**/*.{mq4,mq5,mqh}' }, HelpProvider(), '(', ',')); });
 
+    if (os === 'darwin') {
+        setTimeout(() => {
+            try {
+                const env = resolveMt5Env();
+                if (env) ensureWineServer(env.wine, env.prefix);
+            } catch (e) { }
+        }, 5000);
+    }
+
 }
 
 function deactivate() {
 }
 
 
-exports.lg = lg;
-exports.tf = tf;
 module.exports = {
     activate,
-    deactivate
+    deactivate,
+    Compile,
+    lg,
+    tf,
+    MT5_PREFIX_DIR,
+    resolveMt5Env,
+    toWindowsPath,
+    ensureNoSpaceLink
 }

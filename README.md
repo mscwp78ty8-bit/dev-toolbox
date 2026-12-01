@@ -13,6 +13,7 @@
 | [md-translate-preview](./extensions/md-translate-preview) | VS Code 扩展 | 用本地 Ollama 模型把当前 Markdown 翻译成中文，并在侧边打开只读预览 | 可用 |
 | [editor-title-actions](./extensions/editor-title-actions) | VS Code 扩展 | 在编辑器标题栏加一个 Toggle Panel 按钮，顶替原生的「分栏」按钮 | 可用 |
 | [mql-tool-modify](./extensions/mql-tool-modify) | VS Code 扩展（第三方改版） | MQL Tools（`L-I-V.mql-tools`）的 macOS 改版：经 CrossOver 或 MT5 官方内置 Wine 调用编译器，编译 MQL4/5 后自动分发 `.ex4/.ex5`；已修复编译卡死与 Mono 弹窗，单次编译约 2.9s | 可用 |
+| [mt5-vm-remote](./mt5-vm-remote) | 方案 / 脚本 | Mac 上用 VS Code Remote-SSH 直连 Parallels 的 Win11，MQL 编译交给 VM 内**原生** MetaTrader 5，产物直接落在终端 `Experts` 目录；编译器与终端同为 build 6361，规避 Wine 反调试误报 | 可用 |
 | [patch-vscode.js](./scripts/patch-vscode.js) | 补丁脚本 | 隐藏编辑器标题栏原生的「分栏」按钮（含备份 / 校验和 / 还原） | 可用 |
 | [war3-crossover-fix](./war3-crossover-fix) | 修复包 | 11 对战平台 War3 在 CrossOver 下的两个硬伤：`0xC0000005` 崩溃（DxRender.dll 补丁 + 防还原）与高 DPI 画面偏移（RetinaMode / 高 DPI 感知 / 分辨率对齐），可一键复用到新容器 | 可用 |
 
@@ -209,6 +210,25 @@ rsync -a extensions/mql-tool-modify/plugin/ "$HOME/.trae-cn/extensions/l-i-v.mql
 
 ---
 
+## mt5-vm-remote
+
+在 **Mac 上用 VS Code 编辑 MQL，编译交给 Parallels 里 Win11 虚拟机的原生 MetaTrader 5**。VS Code 通过 Remote-SSH 直连 VM，MQL Tools 扩展在 VM 侧原生运行，产物直接落在 VM 内 MT5 的 `MQL5/Experts`，终端立即可用。
+
+相比 [mql-tool-modify](#mql-tool-modify) 的 macOS Wine 方案，本方案彻底规避两个硬伤：
+
+| 问题 | macOS Wine 方案 | 本方案（Windows VM 原生） |
+|---|---|---|
+| Wine 反调试误报 | 偶发，产物不生成 | **不存在**，没有 Wine 层 |
+| 编译器 / 终端版本不一致 | 可能不一致 | **完全一致**，同一套 MT5（build 6361） |
+
+一次完整编译实测约 **4.6s**（`0 errors, 0 warnings`）。
+
+搭建分六步：VM 内装 OpenSSH Server（用独立版绕开可选功能卡死）→ Mac 配置免密 SSH → VS Code Remote-SSH 连接 → 部署扩展到「远端」→ 配置 `Include5Dir` 留空 → 验证编译。过程中踩的 5 个坑（cpptools 依赖卡激活、`Cpp_prop` 空值崩溃、双层 `Include`、输出刷屏、`.ex5` 不自动刷新）都记在文档里，对应的修复已回写到 [mql-tool-modify](../extensions/mql-tool-modify) 的扩展源码。
+
+完整搭建流程、可复用脚本、踩坑记录 → **[mt5-vm-remote/README.md](./mt5-vm-remote/README.md)**
+
+---
+
 ## scripts/patch-vscode.js
 
 把原生「分栏」按钮从编辑器标题栏彻底隐藏掉。因为改的是 VS Code 安装目录里的文件，脚本把**备份、校验和、还原**都做全了，可以随时回滚。
@@ -263,6 +283,10 @@ dev-toolbox/
 ├── .gitignore
 ├── scripts/
 │   └── patch-vscode.js          # 隐藏标题栏分栏按钮（备份 / 校验和 / 还原）
+├── mt5-vm-remote/               # Windows 虚拟机原生编译方案（Remote-SSH）
+│   ├── README.md                # 搭建流程 / 踩坑记录 / 工作原理
+│   ├── test.mq5                 # 最小可编译源码
+│   └── scripts/                 # OpenSSH 安装 / 扩展部署 / 编译验证 / 端到端
 └── extensions/
     ├── md-translate-preview/
     │   ├── extension.js         # 全部逻辑
@@ -289,6 +313,7 @@ dev-toolbox/
 - `extensions/` 放 VS Code 扩展，每个子目录一个独立扩展；
 - 第三方扩展的改版单独放目录（如 `mql-tool-modify/`），用 `plugin/` 存放可覆盖安装的全部资源，用目录内 `README.md` 记录相对上游的改动；
 - `scripts/` 放本机环境相关的补丁 / 运维脚本，需要改系统文件的脚本必须自带备份与还原；
+- `mt5-vm-remote/` 放跨环境（Mac ↔ Windows 虚拟机）的方案与脚本，目录内 `README.md` 记录搭建流程与踩坑；
 - 以后若有纯工具类脚本，放在 `tools/` 下。
 
 ## Roadmap
@@ -308,11 +333,12 @@ dev-toolbox/
 
 ## English Summary
 
-`dev-toolbox` is a personal toolbox repo for fully offline tools. It currently ships five things:
+`dev-toolbox` is a personal toolbox repo for fully offline tools. It currently ships six things:
 
 - **md-translate-preview** — a ~200-line VS Code extension that translates the current Markdown file with a local Ollama model and opens a read-only side preview — no cloud services, no files written to disk.
 - **editor-title-actions** — a tiny VS Code extension that puts a **Toggle Panel** button (`$(layout-panel)`) into the editor title bar, at the exact slot where the built-in *Split Editor* button used to be.
 - **mql-tool-modify** — a macOS patched build of the third-party **MQL Tools** extension (`L-I-V.mql-tools`). Upstream only supports Windows/Linux; this build compiles MQL through **CrossOver Wine** or the **Wine bundled in the official MetaTrader 5 for macOS**, then auto-copies the resulting `.ex4/.ex5` into MT4's `Experts/<source-folder-name>/` or MT5's `MQL5/...`. Two real-world issues are fixed: the compile call no longer hangs on a Wine Mono modal dialog (`execFile` with an argument array, `WINEDLLOVERRIDES=mscoree=d;mshtml=d`, and polling the log for the `Result:` line), and a persistent `wineserver -p` keeps a compile at **~2.9s** instead of 4.5s. Details: [extensions/mql-tool-modify/README.md](./extensions/mql-tool-modify/README.md).
+- **mt5-vm-remote** — a setup guide + scripts for editing MQL on the Mac while compiling it with a **native MetaTrader 5 inside a Parallels Windows 11 VM** over **VS Code Remote-SSH**. No Wine layer (so no false anti-debug hits) and the compiler/terminal are the exact same MT5 build (6361); a compile takes about **4.6s** and the `.ex5` lands directly in the terminal's `Experts` folder. Covers the standalone OpenSSH install, remote extension deployment, the `Include5Dir` must-be-empty pitfall, and the five fixes applied back to the extension source. Details: [mt5-vm-remote/README.md](./mt5-vm-remote/README.md).
 - **scripts/patch-vscode.js** — a patch script that hides the built-in *Split Editor* button. VS Code registers it in `editor/title` from the core, and extension APIs cannot remove other extensions' menu items, so hiding it has to be done at the CSS level. The script backs up the original stylesheet, appends a `:has()`-scoped rule, and rewrites the `product.json` checksum so VS Code does not warn about a modified installation.
 
 ```bash

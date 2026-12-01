@@ -382,9 +382,6 @@
 			}
 		]
 	},
-	"extensionDependencies": [
-		"ms-vscode.cpptools"
-	],
 	"scripts": {
 		"lint": "eslint .",
 		"pretest": "npm run lint",

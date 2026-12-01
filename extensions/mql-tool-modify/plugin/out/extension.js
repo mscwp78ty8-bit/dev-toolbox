@@ -398,16 +398,19 @@ function replaceLog(str, f) {
     str.replace(/\u{FEFF}/gu, '').split('\n').forEach(item => {
         if (item.includes(f ? ': information: compiling' : ': information: checking')) {
             let regEx = new RegExp(`(?<=${f ? 'compiling' : 'checking'}.).+'`, 'gi'),
-                name = String(item.match(regEx)).replace(/[\r\n]+/g, '').replace(/^'+|'+$/g, ''),
+                m = item.match(regEx);
+            if (!m) return;
+            let name = String(m).replace(/[\r\n]+/g, '').replace(/^'+|'+$/g, ''),
                 link = url.pathToFileURL(String(item.match(/[a-z]:\\.+(?= :)/gi))).href;
             Object.assign(obj_hover, { [name]: { ['link']: link } });
             text += name + '\n';
         }
         else if (item.includes(': information: including')) {
-            let name_icl = String(item.match(/(?<=information: including ).+/gi)).replace(/[\r\n]+/g, '').trim(),
+            let m = item.match(/(?<=information: including ).+/gi);
+            if (!m) return;
+            let name_icl = String(m).replace(/[\r\n]+/g, '').trim(),
                 link_icl = url.pathToFileURL(String(item.match(/[a-z]:\\.+(?= :)/gi))).href;
             Object.assign(obj_hover, { [name_icl]: { ['link']: link_icl } });
-            text += name_icl + '\n';
         }
         else if (item.includes('information: generating code') || item.includes('information: code generated')) return;
         else if (item.includes('information: info')) {

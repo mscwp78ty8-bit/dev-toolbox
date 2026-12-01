@@ -14,8 +14,11 @@
 |---|---|---|
 | CrossOver + MT4（Bottle `win10_64`） | `metaeditor.exe` | 可用 |
 | MetaQuotes 官方 macOS 版 MT5（内置 Wine） | `MetaEditor64.exe` | 可用 |
-| Windows | `metaeditor.exe` / `MetaEditor64.exe` | 沿用上游 |
+| **Windows 11 虚拟机 + VS Code Remote-SSH** | VM 内原生 `MetaEditor64.exe` | 可用（见 [mt5-vm-remote](../../mt5-vm-remote)） |
+| Windows（本机） | `metaeditor.exe` / `MetaEditor64.exe` | 沿用上游 |
 | Linux（系统 wine） | `metaeditor.exe` | 沿用上游 |
+
+> 除了 macOS 的 Wine 方案，本仓库还有一份「**Mac 编辑 + Windows 11 虚拟机原生编译**」的方案：VS Code 通过 Remote-SSH 直连 Parallels 里的 Win11，扩展在 VM 侧原生运行，没有 Wine 层、编译器与终端版本完全一致。搭建流程与踩坑见 [mt5-vm-remote/README.md](../../mt5-vm-remote/README.md)。本目录的扩展源码已同步应用该方案所需的三处修复（`extensionDependencies` 移除、`Cpp_prop` 空值防护、`including` 输出收敛），两种方案共用同一份源码。
 
 ---
 

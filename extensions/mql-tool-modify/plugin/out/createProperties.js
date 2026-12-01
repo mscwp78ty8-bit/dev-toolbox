@@ -31,7 +31,8 @@ function CreateProperties() {
         }
     }
 
-    Object.assign(objectcpp, config.C_Cpp.default.includePath);
+    const cppCfg = config.C_Cpp && config.C_Cpp.default;
+    Object.assign(objectcpp, (cppCfg && cppCfg.includePath) || {});
 
     if (arrPath.length < Object.keys(objectcpp).length) {
         config.update('C_Cpp.default.includePath', arrPath, false);
@@ -83,7 +84,8 @@ function Cpp_prop(incDir) {
     if (!incPath.match(regEx))
         arrPath.push(incDir);
 
-    Object.assign(object, config.C_Cpp.default.includePath);
+    const cppCfg = config.C_Cpp && config.C_Cpp.default;
+    Object.assign(object, (cppCfg && cppCfg.includePath) || {});
 
     if (arrPath.length < Object.keys(object).length) {
         config.update('C_Cpp.default.includePath', arrPath, false);

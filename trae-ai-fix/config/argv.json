@@ -1,0 +1,20 @@
+// This configuration file allows you to pass permanent command line arguments to VS Code.
+// Only a subset of arguments is currently supported to reduce the likelihood of breaking
+// the installation.
+//
+// PLEASE DO NOT CHANGE WITHOUT UNDERSTANDING THE IMPACT
+//
+// NOTE: Changing this file requires a restart of VS Code.
+{
+	// Allows to disable crash reporting.
+	// Should restart the app if the value is changed.
+	"enable-crash-reporter": true,
+	// Unique id used for correlating crash reports sent from this instance.
+	// Do not edit this value.
+	"crash-reporter-id": "e6f9591d-a19c-4c39-9983-d84466ba39c1",
+	// Allow MarsCode (Trae) extension to use proposed APIs such as inlineCompletionsAdditions.
+	"enable-proposed-api": ["MarsCode.marscode-extension"],
+	// Use software rendering instead of hardware accelerated rendering.
+	// This can help in cases where you see rendering issues (black webviews).
+	"disable-hardware-acceleration": true
+}

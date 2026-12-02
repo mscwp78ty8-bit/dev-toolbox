@@ -397,7 +397,7 @@ function replaceLog(str, f) {
     let text = f ? '' : '\n\n', obj_hover = {}, ye;
     str.replace(/\u{FEFF}/gu, '').split('\n').forEach(item => {
         if (item.includes(f ? ': information: compiling' : ': information: checking')) {
-            let regEx = new RegExp(`(?<=${f ? 'compiling' : 'checking'}.).+'`, 'gi'),
+            let regEx = new RegExp(`(?<=${f ? 'compiling' : 'checking'}.).+`, 'gi'),
                 m = item.match(regEx);
             if (!m) return;
             let name = String(m).replace(/[\r\n]+/g, '').replace(/^'+|'+$/g, ''),

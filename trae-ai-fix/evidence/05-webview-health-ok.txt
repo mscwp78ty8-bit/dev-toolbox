@@ -1,0 +1,85 @@
+logdir=20261202T141222
+
+=== exthost: webview / error lines ===
+  hits=4
+  | 2026-12-02 14:12:28.297 [trace] ExtHostCommands#registerCommand C_Cpp.EnableErrorSquiggles
+  | 2026-12-02 14:12:28.297 [trace] ExtHostCommands#registerCommand C_Cpp.DisableErrorSquiggles
+  | 2026-12-02 14:12:30.132 [trace] ExtHostCommands#registerCommand trae.apply.reject.all
+  | 2026-12-02 14:12:30.133 [trace] ExtHostCommands#registerCommand trae.apply.reject.at.index
+
+=== marscode logs tree ===
+  14:12:33 3121B \servers\141229-584\toolhost-host\toolhost-0-2026-12-2.alaudalog
+  14:12:32 0B \servers\141229-584\toolhost-host\.toolhost.compress-logger.lease
+  14:12:32 0B \servers\141229-584\toolhost-host\toolhost-host-direct_spawn-20261202141232-p4776-a1_stdout.log
+  14:12:32 0B \servers\141229-584\toolhost-host\toolhost-host-direct_spawn-20261202141232-p4776-a1_stderr.log
+  14:12:29 0B \servers\141229-584\ai_agent-0-2026-12-2.alaudalog
+  14:12:29 0B \servers\141229-584\.ai_agent.compress-logger.lease
+  14:12:29 0B \servers\141229-584\connections\141229-836-2026-12-02-ddee0a02-a30e-4198-9f42-b1535dd25b3b.log
+  14:12:29 572B \servers\141229-584\connections\.d1f674bb32f1006fcd5120635b7de0d1023918be-audit.json
+  14:12:29 0B \servers\141229-584\ai-agent_0_1796191949676_stderr.log
+  14:12:29 0B \servers\141229-584\ai-agent_0_1796191949676_stdout.log
+  14:12:29 0B \servers\141229-584\ckg_0_1796191949676_stdout.log
+  14:12:29 0B \servers\141229-584\ckg_0_1796191949676_stderr.log
+
+=== newest client log tail ===
+  FILE C:\Users\mac\.marscode\logs\2026-12-02\clients\141227-232-10076-vscode-2026-12-02-10076.log 0B
+  | 2026-12-02 14:16:17.429 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1002
+  | 2026-12-02 14:16:18.445 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1007
+  | 2026-12-02 14:16:20.311 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:16:20.319 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:16:30.348 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:16:30.370 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:16:33.934 [info] [client] [RPCTrace] [serverToClient]-[onRequest]-[authorize/getIsLogin] took 13ms
+  | 2026-12-02 14:16:33.966 [info] [client] [RPCTrace] [serverToClient]-[onRequest]-[authorize/getIsLogin] took 1ms
+  | 2026-12-02 14:16:40.355 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:16:40.381 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:16:50.252 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1013
+  | 2026-12-02 14:16:50.384 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:16:50.396 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:17:00.399 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:17:00.439 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:17:10.416 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:17:10.439 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:17:15.678 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1006
+  | 2026-12-02 14:17:16.728 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1032
+  | 2026-12-02 14:17:20.428 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:17:20.434 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:17:30.443 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:17:30.449 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:17:31.358 [info] [client] [RPCTrace] [serverToClient]-[onRequest]-[authorize/getIsLogin] took 1ms
+  | 2026-12-02 14:17:37.050 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1006
+  | 2026-12-02 14:17:40.489 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:17:40.497 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:17:50.509 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:17:50.524 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:18:00.522 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:18:00.527 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:18:03.561 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1004
+  | 2026-12-02 14:18:04.583 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1013
+  | 2026-12-02 14:18:10.566 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:18:10.582 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:18:20.570 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:18:20.577 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:18:30.580 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:18:30.590 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:18:40.611 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:18:40.624 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:18:45.266 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1027
+  | 2026-12-02 14:18:50.617 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:18:50.642 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:19:00.631 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:19:00.635 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:19:04.563 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1001
+  | 2026-12-02 14:19:10.642 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:19:10.662 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:19:20.696 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:19:20.726 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:19:30.767 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:19:30.782 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:19:40.808 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:19:40.831 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:19:48.936 [info] [client] [AhaIPC] livenessManager: exceed pingInterval, id: __Router__, delta: 1024
+  | 2026-12-02 14:19:50.816 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:19:50.829 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b
+  | 2026-12-02 14:20:00.821 [info] [client] [AIServerMain] checkServerHealth: sending ping request
+  | 2026-12-02 14:20:00.824 [info] [client] [AIServerMain] checkServerHealth: received ping response, type: success, ping: 1, serverId: ddee0a02-a30e-4198-9f42-b1535dd25b3b

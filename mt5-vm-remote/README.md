@@ -228,7 +228,9 @@ error : file 'Include\Include\Expert\Expert.mqh' not found (12,10)
 
 编译输出里那一长串 `...\Include\Expert\Expert.mqh` 不是错误，是扩展把 `information: including` 的每条记录都打进了输出面板。
 
-**处理**：[`out/extension.js`](../extensions/mql-tool-modify/plugin/out/extension.js) 的 `replaceLog()` 里删掉了 `text += name_icl` 这一行（本仓库已改）。`obj_hover` 的赋值保留，**悬停跳转 `.mqh` 的功能不受影响**，只是不再刷屏。同时给匹配失败处加了 `if (!m) return;`，消除输出里的 `null`。
+**处理**：[`out/extension.js`](../extensions/mql-tool-modify/plugin/out/extension.js) 的 `replaceLog()` 里删掉了 `text += name_icl` 这一行（本仓库已改）。`obj_hover` 的赋值保留，**悬停跳转 `.mqh` 的功能不受影响**，只是不再刷屏。同时给匹配失败处加了 `if (!m) return;`，消除输出里的 `null`。另外把取源码名的正则 `(?<=compiling.).+'` 改成了 `(?<=compiling.).+`——Windows 版 MetaEditor 日志里的路径**不带引号**，旧正则只在 Wine/Linux 版（路径带 `'...'`）能匹配，在 Windows 上匹配失败就是 `null` 的来源，改后源码行能正常显示。
+
+> 改完需要把 `plugin/out/extension.js` 重新部署到 VM 的 `~/.vscode-server/extensions/L-I-V.mql-tools-0.1.0/` 并 `Developer: Reload Window`，否则跑的还是旧代码。
 
 ### 坑 5 · 编译成功但 VS Code 文件树里看不到 `.ex5`
 

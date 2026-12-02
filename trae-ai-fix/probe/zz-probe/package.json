@@ -1,0 +1,8 @@
+{
+  "name": "zz-probe",
+  "publisher": "zz",
+  "version": "0.0.2",
+  "engines": { "vscode": "^1.63.0" },
+  "activationEvents": ["*"],
+  "main": "./extension.js"
+}

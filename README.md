@@ -16,6 +16,7 @@
 | [mt5-vm-remote](./mt5-vm-remote) | 方案 / 脚本 | Mac 上用 VS Code Remote-SSH 直连 Parallels 的 Win11，MQL 编译交给 VM 内**原生** MetaTrader 5，产物直接落在终端 `Experts` 目录；编译器与终端同为 build 6361，规避 Wine 反调试误报 | 可用 |
 | [patch-vscode.js](./scripts/patch-vscode.js) | 补丁脚本 | 隐藏编辑器标题栏原生的「分栏」按钮（含备份 / 校验和 / 还原） | 可用 |
 | [war3-crossover-fix](./war3-crossover-fix) | 修复包 | 11 对战平台 War3 在 CrossOver 下的两个硬伤：`0xC0000005` 崩溃（DxRender.dll 补丁 + 防还原）与高 DPI 画面偏移（RetinaMode / 高 DPI 感知 / 分辨率对齐），可一键复用到新容器 | 可用 |
+| [trae-ai-fix](./trae-ai-fix) | 修复包 | Parallels Win11 **ARM64** 里 Trae（MarsCode 扩展）对话面板永远无回复：扩展的 ripgrep 平台映射表缺 `Windows_NT-arm64` 键 → `TypeError` → `ai-agent` 从未被拉起。补映射表 + 补 VC 运行时 + 关硬件加速 + proposed API 白名单，附 CDP 诊断脚本与证据日志 | 可用 |
 
 ---
 

@@ -1,0 +1,26 @@
+=== machine type of bundled DLLs ===
+  msvcp140.dll  machine=0x8664  575568
+  vcruntime140.dll  machine=0x8664  120400
+
+=== copy x64 vcruntime140_1.dll into agent dir ===
+  copied -> C:\Users\mac\.marscode\ai-chat\binary\1.7.16\modules\ai-agent\VCRUNTIME140_1.dll
+  dst machine=0x8664
+
+=== also ensure msvcp140/vcruntime140 in agent dir ===
+  copied msvcp140.dll
+  copied vcruntime140.dll
+
+=== retest: ai-agent.exe --help ===
+  EXIT = 1
+  --- stdout ---
+    2026-12-02T13:25:49.187312+08:00  INFO ai_agent::allocator: AI Agent allocator initialized allocator="system_winheap"
+    2026-12-02T13:25:49.200864+08:00  INFO ai_agent: [ahaIpc] ai-agent start
+    2026-12-02T13:25:49.202006+08:00  INFO ai_agent: [ai-agent] build_commit=unknown
+    2026-12-02T13:25:49.204482+08:00  INFO ai_agent::bootstrap: [AI Agent Server] initializing boot config (attempt 1/3)
+    2026-12-02T13:25:49.208561+08:00  WARN ai_agent::bootstrap: [AI Agent Server] boot config fetch error on attempt 1: BOOT_CONFIG_FILE not set. Retrying after 1s...
+    2026-12-02T13:25:50.218414+08:00  INFO ai_agent::bootstrap: [AI Agent Server] initializing boot config (attempt 2/3)
+    2026-12-02T13:25:50.221278+08:00  WARN ai_agent::bootstrap: [AI Agent Server] boot config fetch error on attempt 2: BOOT_CONFIG_FILE not set. Retrying after 2s...
+    2026-12-02T13:25:52.229916+08:00  INFO ai_agent::bootstrap: [AI Agent Server] initializing boot config (attempt 3/3)
+    2026-12-02T13:25:52.233597+08:00 ERROR ai_agent::bootstrap: [AI Agent Server] boot config fetch failed after 3 attempts: BOOT_CONFIG_FILE not set
+  --- stderr ---
+    [compress-logger] failed to read ICUBE_MANAGER_LOG_DIR, using compact stdout fallback: environment variable not found

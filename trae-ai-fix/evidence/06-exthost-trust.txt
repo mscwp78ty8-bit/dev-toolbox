@@ -1,0 +1,58 @@
+=== full newest exthost.log ===
+  2026-12-02 13:39:42.056 [info] Extension host with pid 11184 started
+  2026-12-02 13:39:42.056 [info] Skipping acquiring lock for c:\Users\mac\AppData\Roaming\Code\User\workspaceStorage\3bfdabac42d167e8f29f7e92618b7871.
+  2026-12-02 13:39:42.152 [info] Eager extensions activated
+  2026-12-02 13:39:42.152 [info] [node-compile-cache] extension-host: packaged cache inactive (status: missing, configured: C:\Users\mac\AppData\Local\Programs\Microsoft VS Code\69047191fc\resources\app\node-compile-cache\extension-host, active: none)
+
+=== main.log / renderer log of that window ===
+  \agenthost.log 0
+  \agentHostTelemetry.log 0
+  \editSessions.log 0
+  \main.log 0
+  \mcpGateway.log 0
+  \network-shared.log 0
+  \remoteTunnelService.log 0
+  \sharedprocess.log 0
+  \telemetry.log 0
+  \terminal.log 0
+  \userDataSync.log 0
+  \window1\network.log 0
+  \window1\notebook.rendering.log 0
+  \window1\renderer.log 0
+  \window1\textModelChanges.log 0
+  \window1\views.log 0
+  \window1\exthost\exthost.log 530
+  \window1\exthost\extHostTelemetry.log 0
+  \window1\output_20261202T133941\agentSessionsOutput.log 0
+  \window1\output_20261202T133941\tasks.log 0
+
+=== workspace trust config ===
+  storage.json len=5250
+  no workspaceTrust key in storage.json
+
+=== argv.json (hw accel etc) ===
+  // This configuration file allows you to pass permanent command line arguments to VS Code.
+// Only a subset of arguments is currently supported to reduce the likelihood of breaking
+// the installation.
+//
+// PLEASE DO NOT CHANGE WITHOUT UNDERSTANDING THE IMPACT
+//
+// NOTE: Changing this file requires a restart of VS Code.
+{
+	// Allows to disable crash reporting.
+	// Should restart the app if the value is changed.
+	"enable-crash-reporter": true,
+	// Unique id used for correlating crash reports sent from this instance.
+	// Do not edit this value.
+	"crash-reporter-id": "e6f9591d-a19c-4c39-9983-d84466ba39c1",
+	// Allow MarsCode (Trae) extension to use proposed APIs such as inlineCompletionsAdditions.
+	"enable-proposed-api": ["MarsCode.marscode-extension"],
+	// Use software rendering instead of hardware accelerated rendering.
+	// This can help in cases where you see rendering issues (black webviews).
+	"disable-hardware-acceleration": true
+}
+
+=== scan window renderer log for Restricted Mode / trust ===
+  FILE renderer.log hits=2
+    2026-12-02 13:39:41.284 [info] [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+    2026-12-02 13:39:46.272 [info] [AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false

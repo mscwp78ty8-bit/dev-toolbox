@@ -1,0 +1,96 @@
+=== agentDir debug.log ===
+[4372:8624:1202/132658.188:VERBOSE1:tt_init_config.cc(171)] httpDNS is enabled:1 .
+[4372:8624:1202/132658.190:VERBOSE1:tt_init_config.cc(176)] ttnet_enable_br :0 .
+[4372:8624:1202/132703.235:VERBOSE1:tt_tnc_client.cc(335)] [ALOG][ColdStartFinish]cold start finish, timeout: 1
+
+
+=== current server-main log: first 60 lines ===
+  C:\Users\mac\.marscode\logs\2026-12-02\servers\132830-679\server-main-2026-12-02-3336.log (11086)
+  getLogDirectory: .marscode
+  FileLogger init completed: true,vscode
+  initAutoLogCleaner..
+  getAIChatLogDirectory: .marscode
+  Log init completed, logsDir not exists
+  getAIChatImageCacheDirectory: .marscode
+  Cache init completed, logsDir not exists
+  2026-12-02 13:28:30.722 [info] [server] [ServerMain] start server, logLevel: 5, logFile: true, serverLogDir: C:\Users\mac\.marscode\logs\2026-12-02\servers\132830-679, options: {"pluginHomePathName":".marscode","isExternal":"true","serverRoot":"c:\\Users\\mac\
+  2026-12-02 13:28:30.744 [info] [server] [AhaIPC] [client] start, routingId: d60396a4-5b75-4117-a556-e540ba2371f6 , server: vscode_ai_agent_1.7.16_3da1f , ipc: ipc://C:\Users\mac\.marscode\server-main\aha\vscode_ai_agent_1.7.16_3da1f.sock
+  2026-12-02 13:28:30.753 [info] [server] [AhaIPC] [client:d60396a4-5b75-4117-a556-e540ba2371f6] using zeromq Dealer, server: vscode_ai_agent_1.7.16_3da1f
+  2026-12-02 13:28:30.757 [info] [server] [AhaIPC] [client:d60396a4-5b75-4117-a556-e540ba2371f6] socket connected, server: vscode_ai_agent_1.7.16_3da1f
+  2026-12-02 13:28:30.757 [info] [server] [AhaIPC] livenessManager: new peer created, id: __Router__
+  2026-12-02 13:28:30.758 [info] [server] [ICubeProcessManager] start 
+  2026-12-02 13:28:30.759 [info] [server] [AIServerMain] ahaServer start to serve: vscode-ai-server-1.7.16-8d379
+  2026-12-02 13:28:30.760 [info] [server] [AhaIPC] [server] init start:  vscode-ai-server-1.7.16-8d379
+  2026-12-02 13:28:30.760 [info] [server] [AhaIPC] [server] generate address :  ipc://C:\Users\mac\.marscode\server-main\aha\vscode-ai-server-1.7.16-8d379.sock
+  2026-12-02 13:28:30.760 [info] [server] [AhaIPC] [server] cleaned marker file start
+  2026-12-02 13:28:30.760 [info] [server] [AhaIPC] [server] using zeromq Router
+  2026-12-02 13:28:30.762 [info] [server] [AIServerMain] ahaServer start to listen.
+  2026-12-02 13:28:30.762 [info] [server] [AIServerMain] startNoConnTimer
+  2026-12-02 13:28:30.767 [info] [server] [AhaIPC]
+  2026-12-02 13:28:30.768 [info] [server] [C:\Users\mac\.marscode\server-main\aha\vscode-ai-server-1.7.16-8d379.sock.ready] [AhaIPC]
+  2026-12-02 13:28:30.774 [info] [server] [ICubeProcessManager] useIpv6: false 
+  2026-12-02 13:28:30.780 [info] [server] [ICubeProcessManager] get free port 12299 
+  2026-12-02 13:28:30.781 [info] [server] baseDir C:\Users\mac\.marscode\ai-chat\binary\1.7.16
+  2026-12-02 13:28:30.781 [info] [server] dylibPath C:\Users\mac\.marscode\ai-chat\binary\1.7.16\modules\ai-agent\ai-agent.exe
+  2026-12-02 13:28:30.782 [info] [server] [ProcessMonitorAhaService] Starting monitoring
+  2026-12-02 13:28:30.783 [info] [server] [ProcessMonitorAhaService] Monitoring started, aiChatResourcesRoot: c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\ai-chat
+  2026-12-02 13:28:30.783 [info] [server] [ProcessMonitorAhaService] Monitoring started, scriptRoot: c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\resources\scripts
+  2026-12-02 13:28:30.803 [info] [server] [ICubeProcessManager] ckg start options: {"name":"ckg","type":"executable","path":"C:\\Users\\mac\\.marscode\\ai-chat\\binary\\1.7.16\\modules\\ckg\\binary\\ckg_server_windows_x64.exe","env":{"ICUBE_MANAGER_PID":"3336","
+  2026-12-02 13:28:30.805 [error] [server] global exception: [unhandledRejection]The "path" argument must be of type string. Received undefined, 
+  TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+      at Object.join (node:path:507:7)
+      at _0x323612.getRipgrepPath (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:3016081)
+      at XU.getAhaProcessStartOptions (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13218330)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async XU.startProcess (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13197896)
+  2026-12-02 13:28:30.805 [error] [server] global exception: [unhandledRejection]The "path" argument must be of type string. Received undefined, 
+  TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+      at Object.join (node:path:507:7)
+      at _0x323612.getRipgrepPath (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:3016081)
+      at XU.getAhaProcessStartOptions (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13218330)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async XU.startProcess (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13197896)
+  2026-12-02 13:28:30.818 [info] [server] [ICubeProcessManager] ckg process spawned, pid: 4048 
+  2026-12-02 13:28:30.820 [info] [server] [AhaIPC]
+  2026-12-02 13:28:30.821 [info] [server] [ICubeProcessManager] cleanup log files succeeded 
+  2026-12-02 13:28:30.821 [info] [server] [ICubeProcessManager] cleanup log files succeeded 
+  2026-12-02 13:28:30.823 [error] [server] [ICubeProcessManager] ckg process health check failed: Error: connect ECONNREFUSED 127.0.0.1:12299 
+  2026-12-02 13:28:30.824 [info] [server] [AIServerMain] ahaServer received connection.
+  2026-12-02 13:28:30.825 [info] [server] [ServerMain] onConnection 412da0e3-1279-4af5-9550-77216c6ff78f
+  2026-12-02 13:28:30.929 [info] [server] [AIServerMain] cancelNoConnTimer
+  2026-12-02 13:28:30.929 [info] [server] [AIServerMain] ahaServer connection 412da0e3-1279-4af5-9550-77216c6ff78f, all connections: 1
+  2026-12-02 13:28:30.936 [info] [server] [ProcessMonitorAhaService] exit: 1
+  2026-12-02 13:28:32.843 [info] [server] [ICubeProcessManager] ckg process health check succeeded 
+  2026-12-02 13:28:32.844 [info] [server] [ICubeProcessManager] ckg process is healthy and ready 
+  2026-12-02 13:28:40.816 [info] [server] [AhaIPC]
+  2026-12-02 13:28:40.817 [warn] [server] [C:\Users\mac\.marscode\server-main\aha\vscode_ai_agent_1.7.16_3da1f.sock.ready] [AhaIPC]
+  2026-12-02 13:28:40.819 [error] [server] [AhaRpcClient] ahaIpc connect error: server-unavailable
+  2026-12-02 13:28:40.819 [info] [server] [AhaIPC]
+
+=== module / agent / binary lines in server-main log ===
+  2026-12-02 13:28:30.722 [info] [server] [ServerMain] start server, logLevel: 5, logFile: true, serverLogDir: C:\Users\mac\.marscode\logs\2026-12-02\servers\132830-679, options: {"pluginHomePathName":".marscode","isExternal":"true","serverRoot":"c:\\Users\\mac\\.vscode\\extensions\\marscode.marscode-
+  2026-12-02 13:28:30.744 [info] [server] [AhaIPC] [client] start, routingId: d60396a4-5b75-4117-a556-e540ba2371f6 , server: vscode_ai_agent_1.7.16_3da1f , ipc: ipc://C:\Users\mac\.marscode\server-main\aha\vscode_ai_agent_1.7.16_3da1f.sock
+  2026-12-02 13:28:30.758 [info] [server] [ICubeProcessManager] start
+  2026-12-02 13:28:30.759 [info] [server] [AIServerMain] ahaServer start to serve: vscode-ai-server-1.7.16-8d379
+  2026-12-02 13:28:30.760 [info] [server] [AhaIPC] [server] init start:  vscode-ai-server-1.7.16-8d379
+  2026-12-02 13:28:30.760 [info] [server] [AhaIPC] [server] cleaned marker file start
+  2026-12-02 13:28:30.762 [info] [server] [AIServerMain] ahaServer start to listen.
+  2026-12-02 13:28:30.762 [info] [server] [AIServerMain] startNoConnTimer
+  2026-12-02 13:28:30.781 [info] [server] baseDir C:\Users\mac\.marscode\ai-chat\binary\1.7.16
+  2026-12-02 13:28:30.781 [info] [server] dylibPath C:\Users\mac\.marscode\ai-chat\binary\1.7.16\modules\ai-agent\ai-agent.exe
+  2026-12-02 13:28:30.782 [info] [server] [ProcessMonitorAhaService] Starting monitoring
+  2026-12-02 13:28:30.783 [info] [server] [ProcessMonitorAhaService] Monitoring started, aiChatResourcesRoot: c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\ai-chat
+  2026-12-02 13:28:30.783 [info] [server] [ProcessMonitorAhaService] Monitoring started, scriptRoot: c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\resources\scripts
+  2026-12-02 13:28:30.803 [info] [server] [ICubeProcessManager] ckg start options: {"name":"ckg","type":"executable","path":"C:\\Users\\mac\\.marscode\\ai-chat\\binary\\1.7.16\\modules\\ckg\\binary\\ckg_server_windows_x64.exe","env":{"ICUBE_MANAGER_PID":"3336","AI_NATIVE_RUN_ENV":"","CKG_SOURCE_PRODUC
+  at XU.getAhaProcessStartOptions (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13218330)
+  at async XU.startProcess (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13197896)
+  at XU.getAhaProcessStartOptions (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13218330)
+  at async XU.startProcess (c:\Users\mac\.vscode\extensions\marscode.marscode-extension-1.7.16\resource\aiserver\aiServerMainV2.js:2:13197896)
+  2026-12-02 13:28:30.818 [info] [server] [ICubeProcessManager] ckg process spawned, pid: 4048
+
+=== all lines mentioning ai-agent anywhere in this server dir ===
+  --- server-main-2026-12-02-3336.log
+      2026-12-02 13:28:30.781 [info] [server] dylibPath C:\Users\mac\.marscode\ai-chat\binary\1.7.16\modules\ai-agent\ai-agent.exe
+  --- 132830-918-2026-12-02-412da0e3-1279-4af5-9550-77216c6ff78f.log
+      2026-12-02 13:28:31.118 [info] [server] InitializeRequest params: {"processId":4124,"workspaceFolders":[{"uri":"file:///c%3A/Users/mac/AppData/Roaming/MetaQuotes/Terminal/D0E8209F77C8CF37AD8BF550E51FF075/MQL5/Experts","name":"Experts"}],"clientInfo":{"channel"
+      2026-12-02 13:28:31.119 [info] [server] client info:{"channel":"vscode","envId":"local","isProd":false,"ideVersion":"1.146.0","extensionVersion":"1.7.16","versionCode":1007016,"isSSHRemote":false,"disableRemoteLog":true,"sessionID":"676b1a8f-45bf-4ed5-bd40-0ec

@@ -187,7 +187,7 @@ ssh mt5vm "powershell -NoProfile -ExecutionPolicy Bypass -File \\\\Mac\\Home\\\\
 
 实测该依赖是**虚的**：`out/` 代码里没有任何一处调用 cpptools 的 API，只往设置里写 `C_Cpp.errorSquiggles` 和 `C_Cpp.default.includePath`——不装 cpptools 也能写。
 
-**处理**：从仓库源码的 `package.json` 中移除该依赖（本仓库已改）。cpptools 仅提供 IntelliSense，不装不影响编译；VS Code 内置的 C++ 语法高亮仍在。
+**处理**：从仓库源码的 `package.json` 中移除该依赖（本仓库已改）。cpptools 不装不影响**编译**；VS Code 内置的 C++ 语法高亮仍在。但要注意：编辑器的**面包屑 / 大纲函数层级**正是 cpptools 提供的（MQL Tools 不注册 DocumentSymbolProvider），所以想要函数层级仍需在远端装 cpptools，见「坑 6」。
 
 ### 坑 2 · 编译只停在 `[Starting]`：`Cannot read properties of undefined (reading 'includePath')`
 
@@ -240,6 +240,50 @@ error : file 'Include\Include\Expert\Expert.mqh' not found (12,10)
 
 > 另注：**编译失败时 MetaEditor 会删掉旧的 `.ex5`**。所以「有 `.mq5` 没 `.ex5`」通常是上次编译失败的佐证，重新编译成功即恢复。
 
+### 坑 6 · 面包屑没有函数层级（Mac 有、VM 没有）
+
+**现象**：Mac 本地窗口打开 `test.mq5`，面包屑是 `mt5-vm-remote › test.mq5 › OnDeinit(const int)`；VM 里**原生 Windows 版 VS Code** 打开任意 `.mq5`，面包屑只到 `Advisors › ExpertMAMA.mq5`，没有函数那一级。
+
+**为什么 Mac 有、VM 没有**：面包屑的函数符号来自 **C/C++ 扩展（`ms-vscode.cpptools`）的 DocumentSymbolProvider**。MQL Tools 只注册了 Hover / Definition / Color / Completion / SignatureHelp，**没有**注册 `registerDocumentSymbolProvider`；但它在 `package.json` 里把 `.mq4/.mq5/.mqh` 声明成了 `cpp` 语言（`contributes.languages[0].id === "cpp"`），所以这些文件的符号由 cpptools 补齐。Mac 上 cpptools 的语言服务器正常跑起来了，VM 上没有。
+
+**根因（VM 侧三层，逐层排查）**：
+
+1. **`C_Cpp.intelliSenseEngine` 被设成 `disabled`**：用户级 `settings.json` 里这一项直接关掉了 IntelliSense 引擎，语言服务器根本不启动，`DocumentSymbolProvider` 也就没注册。必须改成 `"default"`。
+2. **arm64 版 cpptools 包内自带的 VC++ 运行库是 x64 的**（微软打包问题）：`ms-vscode.cpptools-*-win32-arm64/bin/` 里 `cpptools-srv.exe` / `cpptools.exe` 是 ARM64（PE Machine `0xAA64`），但 `msvcp140.dll` / `vcruntime140.dll` / `vcruntime140_1.dll` 是 x64（`0x8664`）。ARM64 进程加载同目录下的 x64 DLL 会直接崩（`STATUS_ILLEGAL_INSTRUCTION` / `0xC000007B`），日志里 `cpptools-srv.exe` 秒退。已核对官方 `cpptools 1.36.0 win32-arm64` vsix 包，内容一样，所以这不是本机安装损坏。
+3. **VM 的 `System32` 里没有 ARM64 版 VC++ 运行库**（`vcruntime140.dll` / `msvcp140.dll` 都缺），所以也不能靠系统目录兜底。
+
+**排查命令**（在 VM 的 PowerShell 里读 PE 头判断架构）：
+
+```powershell
+$dir = "$env:USERPROFILE\.vscode\extensions\ms-vscode.cpptools-*-win32-arm64\bin"
+Get-ChildItem $dir -Filter *.exe,*.dll | ForEach-Object {
+    $fs = [IO.File]::ReadAllBytes($_.FullName)
+    $o  = [BitConverter]::ToInt32($fs, 0x3C)          # PE header 偏移
+    $m  = [BitConverter]::ToUInt16($fs, $o + 4)      # Machine
+    "{0,-22} 0x{1:X4}" -f $_.Name, $m                # 0xAA64=ARM64, 0x8664=x64
+}
+```
+
+**处理**（已在本机 VM 上做过，已验证 `cpptools-srv.exe` 从「秒退 -1073741701」变成能正常启动）：
+
+1. 把 bin 目录里的 x64 运行库换成 ARM64 版。最省事的来源是机器上已有的 ARM64 应用（例如 ARM64 版 Edge 自带 `msvcp140.dll` / `vcruntime140.dll`）：
+   ```powershell
+   $bin  = "$env:USERPROFILE\.vscode\extensions\ms-vscode.cpptools-1.35.6-win32-arm64\bin"
+   $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\<版本号>"
+   foreach ($n in 'msvcp140.dll','vcruntime140.dll') {
+       Copy-Item "$bin\$n" "$bin\$n.x64.bak" -Force
+       Copy-Item "$edge\$n" "$bin\$n" -Force
+   }
+   Remove-Item "$bin\vcruntime140_1.dll" -Force   # x64 且没有任何 exe 导入它
+   ```
+   更稳妥的长期做法：在 VM 里装 ARM64 版 VC++ 运行库（`https://aka.ms/vs/17/release/vc_redist.arm64.exe`），并把 bin 下这几个 x64 DLL 删掉，让加载器去 `System32` 找。
+2. 用户级 `settings.json` 里保证 `"C_Cpp.intelliSenseEngine": "default"`；`"C_Cpp.errorSquiggles": "disabled"` 保留（MQL 不是严格 C++，避免误报）。用户实际是把 `...\MQL5\Experts` 当根目录打开的，没有独立的 `.vscode/settings.json`，所以配在**用户级**才生效。
+3. `Developer: Reload Window` 重启扩展宿主，再打开任意 `.mq5`。
+
+> 校验是否真的修好：`Output` 面板选 **C/C++** 频道，应能看到 `cpptools-srv` 启动日志；或任务管理器里能看到 `cpptools-srv.exe` 常驻。若仍无面包屑，先看该频道日志里的错误码。
+>
+> Remote-SSH 场景下还有一条：远端扩展目录（`~/.vscode-server/extensions`）与本地不通用，VM 侧得单独装一份 cpptools。**而且那一份也有同样的 x64 运行库问题**，需要把上面的替换操作再对 `C:\Users\mac\.vscode-server\extensions\ms-vscode.cpptools-*-win32-arm64\bin` 做一遍（本机已做，脚本见 `scripts/05-fix-cpptools-runtime.ps1`）。
+
 ---
 
 ## 6. 目录结构
@@ -252,10 +296,11 @@ mt5-vm-remote/
     ├── 01-install-openssh.ps1   在 VM 内装 Win32-OpenSSH（独立版，绕开可选功能卡死）
     ├── 02-deploy-extension.ps1  把 plugin/ 部署到 VM 的远端扩展目录并重启 Server
     ├── 03-test-compile.ps1      验证「共享目录源码 → 原生编译 → 产物回落」
-    └── 04-e2e-test.ps1          在真实 Experts 目录建测试 EA 并编译
+    ├── 04-e2e-test.ps1          在真实 Experts 目录建测试 EA 并编译
+    └── 05-fix-cpptools-runtime.ps1  修复 cpptools arm64 包内 x64 VC++ 运行库（本地 + 远端两份都修）
 ```
 
-> 脚本里的 Mac 共享路径写作 `\\Mac\Home\Projects\dev-toolbox\...`，若仓库位置或 Parallels 共享映射不同，需相应修改。
+> 脚本里的 Mac 共享路径写作 `\\Mac\Home\Projects\dev-toolbox\...`，若仓库位置或 Parallels 共享映射不同，需相应修改。VM 里共享盘通常还映射为 `Z:`（= `\\Mac\Home`），路径不通时可以改用 `Z:\Projects\dev-toolbox\...`。
 
 ---
 
